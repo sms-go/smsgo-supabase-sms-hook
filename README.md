@@ -22,7 +22,7 @@ Serve para apps feitos no **Lovable**, **Bolt** ou à mão, desde que usem o Sup
 supabase functions deploy send-sms --no-verify-jwt
 ```
 
-**4. Ligue o hook.** Em **Authentication → Auth Hooks → Send SMS hook**, escolha **HTTPS**:
+**4. Ligue o hook.** Em **Authentication → Hooks → Send SMS hook**, escolha **HTTPS**:
 - URL: `https://<ref-do-projeto>.supabase.co/functions/v1/send-sms`;
 - clique em **Generate secret** e copie o valor (`v1,whsec_...`).
 
