@@ -46,6 +46,8 @@ Depois do Lovable criar a tela, faça os passos 3 a 6 acima no Supabase.
 
 ## Erros comuns
 
+A mensagem aparece no erro do `signInWithOtp` e em **Edge Functions → send-sms → Logs**.
+
 | Sintoma | Causa |
 | --- | --- |
 | `Assinatura do hook inválida` | `SEND_SMS_HOOK_SECRET` diferente do gerado no painel. Cole o valor inteiro, como o painel mostra. |

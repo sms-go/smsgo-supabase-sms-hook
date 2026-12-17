@@ -47,6 +47,13 @@ function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 }
 
+// O Supabase Auth só lê o corpo em 200/202: o erro vai com 200 para a mensagem chegar ao app,
+// e vai também para o log da função (Edge Functions → Logs).
+function fail(httpCode: number, message: string): Response {
+  console.error(`send-sms: ${message}`)
+  return json({ error: { http_code: httpCode, message } })
+}
+
 Deno.serve(async (req) => {
   const deadline = Date.now() + 4500
   const payload = await req.text()
@@ -59,18 +66,18 @@ Deno.serve(async (req) => {
       sms: { otp: string; phone?: string }
     })
   } catch {
-    return json({ error: { http_code: 401, message: 'Assinatura do hook inválida.' } }, 401)
+    return fail(401, 'Assinatura do hook inválida.')
   }
 
   // Na troca de telefone o destino é o número novo, que vem em sms.phone; user.phone ainda é o antigo.
   const phone = (sms.phone || user.phone || '').replace(/\D/g, '')
-  if (!phone) return json({ error: { http_code: 500, message: 'Telefone ausente no payload do hook.' } }, 500)
+  if (!phone) return fail(400, 'Telefone ausente no payload do hook.')
 
   const appName = Deno.env.get('APP_NAME') ?? 'Seu app'
   try {
     await sendSms(`+${phone}`, `${appName}: seu codigo de acesso e ${sms.otp}. Nao compartilhe.`, deadline)
     return json({})
   } catch (error) {
-    return json({ error: { http_code: 500, message: (error as Error).message } }, 500)
+    return fail(500, (error as Error).message)
   }
 })
