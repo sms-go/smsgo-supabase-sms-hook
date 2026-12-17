@@ -8,7 +8,7 @@ Serve para apps feitos no **Lovable**, **Bolt** ou à mão, desde que usem o Sup
 
 1. O Supabase gera o código e chama a função com o telefone e o código, assinados (Standard Webhooks).
 2. A função confere a assinatura, troca a sua chave SMSGo por um token e envia o SMS pela rota de código.
-3. A mensagem tem até 160 caracteres e não leva acento, então custa **1 crédito**.
+3. A mensagem não leva acento e fica abaixo de 160 caracteres, então custa **1 crédito**. Isso vale se o `APP_NAME` também for curto e sem acento: um acento ou emoji muda a contagem para 70 caracteres por crédito.
 
 ## Instalação (10 minutos)
 
@@ -36,7 +36,7 @@ supabase secrets set SMSGO_KEY=sua-chave SEND_SMS_HOOK_SECRET='v1,whsec_...' APP
 
 **6. Ative o login por telefone** em **Authentication → Sign In / Providers → Phone**.
 
-**7. Teste:** `supabase.auth.signInWithOtp({ phone: '+5511999990000' })`. Com a chave `test_`, o envio aparece como entregue no painel da SMSGo, sem SMS de verdade. Troque pela chave de produção para ir ao ar.
+**7. Teste:** `supabase.auth.signInWithOtp({ phone: '+5511999990000' })`. A troca de telefone (`updateUser({ phone })`) também passa pelo hook, e o código vai para o número novo. Com a chave `test_`, o envio aparece como entregue no painel da SMSGo, sem SMS de verdade. Troque pela chave de produção para ir ao ar.
 
 ## Prompt para o Lovable ou o Bolt
 
@@ -48,10 +48,10 @@ Depois do Lovable criar a tela, faça os passos 3 a 6 acima no Supabase.
 
 | Sintoma | Causa |
 | --- | --- |
-| `Assinatura do hook inválida` | `SEND_SMS_HOOK_SECRET` diferente do gerado no painel, ou sem o prefixo `v1,whsec_`. |
+| `Assinatura do hook inválida` | `SEND_SMS_HOOK_SECRET` diferente do gerado no painel. Cole o valor inteiro, como o painel mostra. |
 | `SMSGo recusou a chave` | `SMSGO_KEY` errada ou com espaço. |
 | `Saldo insuficiente` | Conta sem crédito. Recarregue em smsgo.com.br. |
-| O hook passa de 5 s | A primeira chamada depois de um deploy troca a chave pelo token. As seguintes reaproveitam o token. |
+| O login falha por tempo | O Supabase dá 5 s ao hook. A função corta as chamadas em 4,5 s e devolve erro, mas o SMS pode já ter saído: confira em Envios no painel antes de pedir para reenviar. |
 
 ## Limites
 
