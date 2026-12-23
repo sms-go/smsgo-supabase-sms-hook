@@ -1,8 +1,10 @@
+<img src="smsgo.svg" alt="SMSGo" width="72" height="72">
+
 # Login por SMS no Supabase com a SMSGo
 
 Edge Function pronta para o **Send SMS Hook** do Supabase Auth: o código de login por telefone (`signInWithOtp({ phone })`) sai pela [SMSGo](https://smsgo.com.br), com rota de código e número brasileiro, sem Twilio.
 
-Serve para apps feitos no **Lovable**, **Bolt** ou à mão, desde que usem o Supabase Auth.
+Serve para apps feitos no **Lovable**, **Bolt** ou à mão, desde que o projeto esteja conectado a uma conta sua do Supabase, onde o hook é configurado. O login por telefone gerenciado pelo próprio Lovable só aceita os provedores da lista deles.
 
 ## Como funciona
 
@@ -36,7 +38,7 @@ supabase secrets set SMSGO_KEY=sua-chave SEND_SMS_HOOK_SECRET='v1,whsec_...' APP
 
 **6. Ative o login por telefone** em **Authentication → Sign In / Providers → Phone**.
 
-**7. Teste:** `supabase.auth.signInWithOtp({ phone: '+5511999990000' })`. A troca de telefone (`updateUser({ phone })`) também passa pelo hook, e o código vai para o número novo. Com a chave `test_`, o envio aparece como entregue no painel da SMSGo, sem SMS de verdade. Troque pela chave de produção para ir ao ar.
+**7. Teste:** `supabase.auth.signInWithOtp({ phone: '+5511999990000' })`. A troca de telefone (`updateUser({ phone })`) também passa pelo hook, e o código vai para o número novo. Com a chave `test_`, o envio aparece como entregue no painel da SMSGo, sem SMS de verdade. Para ir ao ar, troque pela chave de produção e publique a função de novo.
 
 ## Prompt para o Lovable ou o Bolt
 
@@ -51,9 +53,15 @@ A mensagem aparece no erro do `signInWithOtp` e em **Edge Functions → send-sms
 | Sintoma | Causa |
 | --- | --- |
 | `Assinatura do hook inválida` | `SEND_SMS_HOOK_SECRET` diferente do gerado no painel. Cole o valor inteiro, como o painel mostra. |
-| `SMSGo recusou a chave` | `SMSGO_KEY` errada ou com espaço. |
+| `Invalid credentials` | `SMSGO_KEY` errada ou com espaço. |
 | `Saldo insuficiente` | Conta sem crédito. Recarregue em smsgo.com.br. |
 | O login falha por tempo | O Supabase dá 5 s ao hook. A função corta as chamadas em 4,5 s e devolve erro, mas o SMS pode já ter saído: confira em Envios no painel antes de pedir para reenviar. |
+
+## Antes de abrir para o público
+
+- O Supabase começa com **30 SMS por hora** no projeto inteiro. Aumente em **Authentication → Rate Limits**.
+- Ligue o CAPTCHA em **Authentication → Attack Protection** e envie o `captchaToken` no `signInWithOtp`.
+- Confira a validade do código (SMS OTP Expiry) no provedor Phone.
 
 ## Limites
 
